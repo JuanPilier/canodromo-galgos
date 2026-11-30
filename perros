@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gran Derby de Galgos - Juego creado por Juan Ernesto Pilier Rijo</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: #151e32;
+            --card-bg: #1e293b;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #131c31, var(--bg-dark));
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.55rem;
+        }
+
+        .creator-badge {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fcd34d;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .control-panel {
+            background-color: var(--panel-bg);
+            padding: 14px 18px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .left-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .balance-box {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .sound-btn {
+            background-color: #26354f;
+            color: var(--text);
+            border: 1px solid #3b4f73;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .sound-btn:hover {
+            background-color: #324668;
+        }
+
+        .bet-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select, input, button.action-btn {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.95rem;
+        }
+
+        select, input {
+            background-color: #0b1120;
+            color: white;
+            border: 1px solid #334155;
+        }
+
+        input {
+            width: 95px;
+        }
+
+        button.action-btn {
+            background-color: var(--accent);
+            color: #090d16;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s, background 0.2s;
+        }
+
+        button.action-btn:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        button.action-btn:disabled {
+            background-color: #475569;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+            border: 3px solid #334155;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background-color: #14532d;
+        }
+
+        #result-message {
+            margin: 12px 0;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background-color: rgba(21, 30, 50, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-panel {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--accent);
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            padding: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .medal-1 { color: #fbbf24; font-weight: bold; }
+        .medal-2 { color: #cbd5e1; font-weight: bold; }
+        .medal-3 { color: #d97706; font-weight: bold; }
+
+        footer {
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        footer strong {
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐕 Gran Derby de Galgos</h1>
+        <div class="creator-badge">Juego creado por Juan Ernesto Pilier Rijo</div>
+    </header>
+
+    <div class="control-panel">
+        <div class="left-controls">
+            <div class="balance-box">Saldo: $<span id="balance">1000.00</span></div>
+            <button id="sound-toggle" class="sound-btn" onclick="toggleSound()">🔊 Sonido: ON</button>
+        </div>
+
+        <div class="bet-controls">
+            <select id="dog-select">
+                <option value="0">#1 Relámpago (Rojo)</option>
+                <option value="1">#2 Trueno (Azul)</option>
+                <option value="2">#3 Sombra (Amarillo)</option>
+                <option value="3">#4 Tornado (Verde)</option>
+            </select>
+
+            <input type="number" id="bet-amount" value="100" min="10" step="10" aria-label="Monto de apuesta">
+
+            <button id="start-btn" class="action-btn" onclick="startRace()">¡Apostar y Correr!</button>
+        </div>
+    </div>
+
+    <div class="canvas-wrapper">
+        <canvas id="raceCanvas" width="1000" height="520"></canvas>
+    </div>
+
+    <div id="result-message">Selecciona tu galgo, ingresa tu apuesta y ¡que empiece el espectáculo!</div>
+
+    <div class="info-panel">
+        <div class="card">
+            <h3>🏆 Podio Oficial (Top 3)</h3>
+            <ul id="podium-list">
+                <li>Esperando resultados de la carrera...</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>💰 Tabla de Pagos (3 Lugares)</h3>
+            <ul>
+                <li class="medal-1">🥇 1er Lugar: Paga x2.8</li>
+                <li class="medal-2">🥈 2do Lugar: Paga x1.4</li>
+                <li class="medal-3">🥉 3er Lugar: Paga x0.6</li>
+                <li>❌ 4to Lugar: Pierdes la apuesta</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>📊 Historial Reciente</h3>
+            <ul id="history-list">
+                <li>Aún no hay carreras registradas.</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <strong>Juego creado por Juan Ernesto Pilier Rijo</strong> · Canódromo Virtual con Público, Vallas y Audio Dinámico
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('raceCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let balance = 1000;
+        let isRacing = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+        let stepSoundTimer = 0;
+
+        const payouts = [2.8, 1.4, 0.6];
+        const history = [];
+
+        // Geometría de pista ovalada con espacio para gradas y público
+        const track = {
+            cx: 500,
+            cy: 265,
+            straight: 430,
+            innerRadius: 92,
+            laneWidth: 25
+        };
+
+        const hurdleAngles = [0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+
+        const dogsConfig = [
+            { id: 0, name: "#1 Relámpago", coat: "#8d5524", bib: "#ef4444", text: "#fff" },
+            { id: 1, name: "#2 Trueno",    coat: "#c68642", bib: "#3b82f6", text: "#fff" },
+            { id: 2, name: "#3 Sombra",    coat: "#27272a", bib: "#eab308", text: "#000" },
+            { id: 3, name: "#4 Tornado",   coat: "#e2e8f0", bib: "#10b981", text: "#fff" }
+        ];
+
+        let dogs = [];
+        let particles = [];
+        let spectators = [];
+        let finishedOrder = [];
+        let currentBet = { dogId: 0, amount: 0 };
+        let crowdExcitement = 0.2; // 0 a 1 para animación y aplausos
+
+        // --- MOTOR DE SONIDO (Web Audio API) ---
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle').innerText = soundEnabled ? "🔊 Sonido: ON" : "🔇 Sonido: OFF";
+            if (soundEnabled) {
+                initAudio();
+                playClickSound();
+            }
+        }
+
+        function playClickSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        function playStartBell() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            [660, 880, 1100].forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                gain.gain.setValueAtTime(0.09, now + idx * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.07);
+                osc.stop(now + idx * 0.07 + 0.25);
+            });
+        }
+
+        function playJumpSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.14);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        }
+
+        function playGallopStep() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(95 + Math.random() * 25, now);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.045);
+        }
+
+        // Simula aplausos y ovación del público usando ruido filtrado
+        function playCrowdApplause(duration = 1.6, intensity = 0.22) {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                // Modulación rítmica que recuerda a aplausos múltiples
+                const clapPulse = Math.pow(Math.abs(Math.sin(i * 0.045)), 6);
+                data[i] = (Math.random() * 2 - 1) * (0.35 + 0.65 * clapPulse);
+            }
+
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1350, now);
+            filter.Q.setValueAtTime(0.7, now);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(intensity, now + 0.15);
+            gain.gain.setValueAtTime(intensity, now + duration - 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            noise.start(now);
+            noise.stop(now + duration);
+        }
+
+        function playWinFanfare() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                gain.gain.setValueAtTime(0.09, now + i * 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.12);
+                osc.stop(now + i * 0.12 + 0.35);
+            });
+            playCrowdApplause(2.2, 0.28);
+        }
+
+        // --- PÚBLICO EN LAS GRADAS ---
+        function createSpectators() {
+            spectators = [];
+            const shirtColors = ["#f43f5e", "#38bdf8", "#facc15", "#a855f7", "#fb923c", "#4ade80", "#f8fafc", "#ec4899"];
+
+            // Grada superior y gradas laterales/inferiores exteriores
+            for (let x = 45; x <= canvas.width - 45; x += 26) {
+                for (let row = 0; row < 2; row++) {
+                    spectators.push({
+                        x: x + (row % 2) * 10,
+                        y: 22 + row * 16,
+                        color: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.08 + Math.random() * 0.08
+                    });
+                }
+            }
+
+            // Público en la franja inferior exterior
+            for (let x = 55; x <= canvas.width - 55; x += 30) {
+                spectators.push({
+                    x,
+                    y: canvas.height - 18,
+                    color: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.08 + Math.random() * 0.08
+                });
+            }
+
+            // Público en gradas laterales
+            for (let y = 65; y <= canvas.height - 50; y += 30) {
+                spectators.push({
+                    x: 20,
+                    y,
+                    color: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.08 + Math.random() * 0.08
+                });
+                spectators.push({
+                    x: canvas.width - 20,
+                    y,
+                    color: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.08 + Math.random() * 0.08
+                });
+            }
+        }
+
+        function drawSpectators() {
+            // Fondo de gradas
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, canvas.width, 54);
+            ctx.fillRect(0, canvas.height - 36, canvas.width, 36);
+            ctx.fillRect(0, 0, 36, canvas.height);
+            ctx.fillRect(canvas.width - 36, 0, 36, canvas.height);
+
+            // Dibujar cada espectador animándose según el nivel de emoción
+            spectators.forEach(s => {
+                s.phase += s.speed * (1 + crowdExcitement * 2.5);
+                const jumpOffset = Math.abs(Math.sin(s.phase)) * (2.5 + crowdExcitement * 7);
+
+                // Cuerpo / camiseta
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y - jumpOffset, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cabeza
+                ctx.fillStyle = "#fed7aa";
+                ctx.beginPath();
+                ctx.arc(s.x, s.y - 6 - jumpOffset, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Brazos levantados cuando hay emoción o aplausos
+                if (crowdExcitement > 0.45) {
+                    ctx.strokeStyle = s.color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x - 4, s.y - 2 - jumpOffset);
+                    ctx.lineTo(s.x - 8, s.y - 9 - jumpOffset);
+                    ctx.moveTo(s.x + 4, s.y - 2 - jumpOffset);
+                    ctx.lineTo(s.x + 8, s.y - 9 - jumpOffset);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function initDogs() {
+            dogs = dogsConfig.map((cfg, index) => ({
+                ...cfg,
+                lane: index,
+                progress: 0,
+                baseSpeed: 0.00215 + Math.random() * 0.00035,
+                currentSpeed: 0,
+                z: 0,
+                vz: 0,
+                legPhase: Math.random() * Math.PI * 2,
+                finished: false,
+                finishTime: 0
+            }));
+            particles = [];
+            finishedOrder = [];
+        }
+
+        function getTrackPosition(progress, lane) {
+            const startAngle = Math.PI * 0.82;
+            const angle = startAngle + progress * Math.PI * 2;
+            const r = track.innerRadius + (lane + 0.5) * track.laneWidth;
+            const halfStraight = track.straight / 2;
+
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+
+            const x = track.cx + cos * r + Math.sign(cos) * halfStraight * Math.pow(Math.abs(cos), 0.65);
+            const y = track.cy + sin * r;
+
+            const nextAngle = angle + 0.01;
+            const nCos = Math.cos(nextAngle);
+            const nSin = Math.sin(nextAngle);
+            const nx = track.cx + nCos * r + Math.sign(nCos) * halfStraight * Math.pow(Math.abs(nCos), 0.65);
+            const ny = track.cy + nSin * r;
+            const heading = Math.atan2(ny - y, nx - x);
+
+            return { x, y, heading, angle: angle % (Math.PI * 2) };
+        }
+
+        function drawStadiumShape(radius, color) {
+            ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2; a += 0.05) {
+                const cos = Math.cos(a);
+                const sin = Math.sin(a);
+                const x = track.cx + cos * radius + Math.sign(cos) * (track.straight / 2) * Math.pow(Math.abs(cos), 0.65);
+                const y = track.cy + sin * radius;
+                if (a === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        function strokeStadiumShape(radius, color, width) {
+            ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2; a += 0.05) {
+                const cos = Math.cos(a);
+                const sin = Math.sin(a);
+                const x = track.cx + cos * radius + Math.sign(cos) * (track.straight / 2) * Math.pow(Math.abs(cos), 0.65);
+                const y = track.cy + sin * radius;
+                if (a === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.stroke();
+        }
+
+        function drawTrack() {
+            // Césped general del recinto
+            ctx.fillStyle = "#15803d";
+            ctx.fillRect(36, 54, canvas.width - 72, canvas.height - 90);
+
+            // Franjas de césped
+            ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+            for (let x = 40; x < canvas.width - 40; x += 48) {
+                ctx.fillRect(x, 54, 24, canvas.height - 90);
+            }
+
+            drawSpectators();
+
+            const totalTrackWidth = track.laneWidth * 4;
+
+            // Borde exterior de la pista y arena
+            drawStadiumShape(track.innerRadius + totalTrackWidth + 6, "#f8fafc");
+            drawStadiumShape(track.innerRadius + totalTrackWidth, "#d97706");
+            drawStadiumShape(track.innerRadius + totalTrackWidth - 2, "#b45309");
+
+            // Carriles
+            for (let i = 1; i < 4; i++) {
+                ctx.save();
+                ctx.setLineDash([12, 12]);
+                strokeStadiumShape(track.innerRadius + i * track.laneWidth, "rgba(255,255,255,0.35)", 1.5);
+                ctx.restore();
+            }
+
+            // Césped central
+            drawStadiumShape(track.innerRadius, "#f8fafc");
+            drawStadiumShape(track.innerRadius - 5, "#166534");
+
+            // Letrero central con crédito del creador
+            ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+            ctx.font = "bold 22px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("CANÓDROMO DE VALLAS", track.cx, track.cy - 4);
+
+            ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
+            ctx.font = "bold 13px sans-serif";
+            ctx.fillText("Creado por Juan Ernesto Pilier Rijo", track.cx, track.cy + 18);
+
+            // Línea de meta
+            const pIn = getTrackPosition(0, -0.5);
+            const pOut = getTrackPosition(0, 3.5);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pIn.x, pIn.y);
+            ctx.lineTo(pOut.x, pOut.y);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = "#000000";
+            ctx.stroke();
+            ctx.restore();
+
+            // Vallas
+            hurdleAngles.forEach(hAngle => {
+                let relProg = (hAngle - Math.PI * 0.82) / (Math.PI * 2);
+                if (relProg < 0) relProg += 1;
+
+                const innerP = getTrackPosition(relProg, -0.3);
+                const outerP = getTrackPosition(relProg, 3.3);
+
+                ctx.beginPath();
+                ctx.moveTo(innerP.x + 4, innerP.y + 4);
+                ctx.lineTo(outerP.x + 4, outerP.y + 4);
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = "rgba(0,0,0,0.4)";
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(innerP.x, innerP.y);
+                ctx.lineTo(outerP.x, outerP.y);
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = "#ffffff";
+                ctx.stroke();
+
+                ctx.save();
+                ctx.setLineDash([8, 8]);
+                ctx.strokeStyle = "#dc2626";
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        function updateAndDrawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.03;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.fillStyle = `rgba(120, 53, 15, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function getLiveRankings() {
+            return [...dogs].sort((a, b) => {
+                if (a.finished && b.finished) return a.finishTime - b.finishTime;
+                if (a.finished) return -1;
+                if (b.finished) return 1;
+                return b.progress - a.progress;
+            });
+        }
+
+        function drawDog(dog, livePlace) {
+            const pos = getTrackPosition(dog.progress, dog.lane);
+            const isUserBet = isRacing && dog.id === currentBet.dogId;
+
+            // Aro indicador si es el galgo elegido por el jugador
+            if (isUserBet) {
+                ctx.save();
+                ctx.strokeStyle = "#fde047";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Sombra
+            const shadowScale = Math.max(0.5, 1 - dog.z / 40);
+            ctx.save();
+            ctx.translate(pos.x, pos.y + 4);
+            ctx.rotate(pos.heading);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 14 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Cuerpo del galgo
+            ctx.save();
+            ctx.translate(pos.x, pos.y - dog.z);
+            ctx.rotate(pos.heading);
+
+            const stride = dog.z > 2 ? 10 : Math.sin(dog.legPhase) * 9;
+            ctx.strokeStyle = dog.coat;
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+
+            ctx.beginPath();
+            ctx.moveTo(8, -3); ctx.lineTo(12 + stride, -5);
+            ctx.moveTo(8, 3);  ctx.lineTo(12 + stride, 5);
+            ctx.moveTo(-8, -3); ctx.lineTo(-12 - stride, -5);
+            ctx.moveTo(-8, 3);  ctx.lineTo(-12 - stride, 5);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-11, 0);
+            ctx.quadraticCurveTo(-18, Math.sin(dog.legPhase) * 3, -21, 0);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = dog.coat;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 13, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = dog.bib;
+            ctx.fillRect(-5, -4.5, 9, 9);
+
+            ctx.save();
+            ctx.rotate(-pos.heading);
+            ctx.fillStyle = dog.text;
+            ctx.font = "bold 9px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(dog.id + 1, 0, 0);
+            ctx.restore();
+
+            ctx.fillStyle = dog.coat;
+            ctx.beginPath();
+            ctx.ellipse(13, 0, 6, 3.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Etiqueta de posición en vivo durante la carrera
+            if (isRacing) {
+                ctx.save();
+                ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+                ctx.fillRect(pos.x - 10, pos.y - dog.z - 22, 20, 13);
+                ctx.fillStyle = livePlace === 1 ? "#fbbf24" : "#f8fafc";
+                ctx.font = "bold 9px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(`${livePlace}°`, pos.x, pos.y - dog.z - 12);
+                ctx.restore();
+            }
+        }
+
+        function gameLoop() {
+            drawTrack();
+            updateAndDrawParticles();
+
+            if (isRacing) {
+                stepSoundTimer++;
+                if (stepSoundTimer % 14 === 0) {
+                    playGallopStep();
+                }
+
+                // Subir emoción en la recta final
+                const maxProg = Math.max(...dogs.map(d => d.progress));
+                if (maxProg > 0.72) {
+                    crowdExcitement = Math.min(1, crowdExcitement + 0.02);
+                }
+
+                dogs.forEach(dog => {
+                    if (!dog.finished) {
+                        // Cierre dramático en el último 20% del recorrido
+                        const sprintBoost = dog.progress > 0.8 ? (Math.random() * 0.00055) : 0;
+                        dog.currentSpeed = dog.baseSpeed + (Math.random() - 0.45) * 0.00065 + sprintBoost;
+
+                        const posInfo = getTrackPosition(dog.progress, dog.lane);
+                        if (Math.abs(Math.cos(posInfo.angle)) > 0.85) {
+                            dog.currentSpeed *= 0.92;
+                        }
+                    } else {
+                        dog.currentSpeed *= 0.96;
+                    }
+
+                    dog.progress += Math.max(0.0005, dog.currentSpeed);
+                    dog.legPhase += 0.45;
+
+                    const pos = getTrackPosition(dog.progress, dog.lane);
+                    if (dog.z === 0) {
+                        hurdleAngles.forEach(hAngle => {
+                            let diff = hAngle - pos.angle;
+                            if (diff < -Math.PI) diff += Math.PI * 2;
+                            if (diff > Math.PI) diff -= Math.PI * 2;
+
+                            if (diff > 0.02 && diff < 0.12) {
+                                dog.vz = 3.8 + Math.random() * 0.6;
+                                if (dog.id === currentBet.dogId) {
+                                    playJumpSound();
+                                }
+                            }
+                        });
+
+                        if (Math.random() < 0.42 && dog.currentSpeed > 0.001) {
+                            particles.push({
+                                x: pos.x - Math.cos(pos.heading) * 10,
+                                y: pos.y - Math.sin(pos.heading) * 10,
+                                vx: (Math.random() - 0.5) * 0.8,
+                                vy: (Math.random() - 0.5) * 0.8,
+                                size: 2 + Math.random() * 2,
+                                alpha: 0.65
+                            });
+                        }
+                    } else {
+                        dog.z += dog.vz;
+                        dog.vz -= 0.32;
+                        if (dog.z <= 0) {
+                            dog.z = 0;
+                            dog.vz = 0;
+                        }
+                    }
+
+                    if (dog.progress >= 1.0 && !dog.finished) {
+                        dog.finished = true;
+                        dog.finishTime = performance.now();
+                        finishedOrder.push(dog.id);
+                        crowdExcitement = 0.95;
+                        playCrowdApplause(0.9, 0.16);
+
+                        if (finishedOrder.length === 4) {
+                            setTimeout(finishRace, 850);
+                        }
+                    }
+                });
+            } else {
+                crowdExcitement = Math.max(0.2, crowdExcitement - 0.01);
+            }
+
+            const rankings = getLiveRankings();
+            const placeMap = {};
+            rankings.forEach((d, idx) => {
+                placeMap[d.id] = idx + 1;
+            });
+
+            const sortedByY = [...dogs].sort((a, b) => {
+                return getTrackPosition(a.progress, a.lane).y - getTrackPosition(b.progress, b.lane).y;
+            });
+
+            sortedByY.forEach(dog => drawDog(dog, placeMap[dog.id]));
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateHistory(text) {
+            history.unshift(text);
+            if (history.length > 5) history.pop();
+            const list = document.getElementById('history-list');
+            list.innerHTML = history.map(item => `<li>• ${item}</li>`).join('');
+        }
+
+        function startRace() {
+            if (isRacing) return;
+
+            const selectedDog = parseInt(document.getElementById('dog-select').value);
+            const betAmount = parseFloat(document.getElementById('bet-amount').value);
+
+            if (isNaN(betAmount) || betAmount <= 0) {
+                alert("Por favor, ingresa un monto de apuesta válido.");
+                return;
+            }
+            if (betAmount > balance) {
+                alert("No tienes suficiente saldo para esta apuesta.");
+                return;
+            }
+
+            initAudio();
+            playStartBell();
+            playCrowdApplause(1.2, 0.14);
+
+            balance -= betAmount;
+            document.getElementById('balance').innerText = balance.toFixed(2);
+            currentBet = { dogId: selectedDog, amount: betAmount };
+
+            initDogs();
+            isRacing = true;
+            crowdExcitement = 0.7;
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('podium-list').innerHTML = "<li>¡La carrera está en marcha!</li>";
+
+            const msg = document.getElementById('result-message');
+            msg.innerText = `¡Salida! Apostaste $${betAmount.toFixed(2)} por ${dogsConfig[selectedDog].name}`;
+            msg.style.color = "#f8fafc";
+        }
+
+        function finishRace() {
+            isRacing = false;
+            document.getElementById('start-btn').disabled = false;
+
+            const podiumList = document.getElementById('podium-list');
+            podiumList.innerHTML = `
+                <li class="medal-1">🥇 1ro: ${dogsConfig[finishedOrder[0]].name}</li>
+                <li class="medal-2">🥈 2do: ${dogsConfig[finishedOrder[1]].name}</li>
+                <li class="medal-3">🥉 3ro: ${dogsConfig[finishedOrder[2]].name}</li>
+            `;
+
+            const rank = finishedOrder.indexOf(currentBet.dogId);
+            const msg = document.getElementById('result-message');
+
+            if (rank < 3) {
+                const mult = payouts[rank];
+                const prize = currentBet.amount * mult;
+                balance += prize;
+                document.getElementById('balance').innerText = balance.toFixed(2);
+                crowdExcitement = 1;
+                playWinFanfare();
+
+                msg.innerText = `¡Bravo! ${dogsConfig[currentBet.dogId].name} quedó en ${rank + 1}° lugar y ganaste $${prize.toFixed(2)} (x${mult})`;
+                msg.style.color = "#10b981";
+                updateHistory(`Ganaste $${prize.toFixed(2)} con ${dogsConfig[currentBet.dogId].name} (${rank + 1}° lugar)`);
+            } else {
+                msg.innerText = `${dogsConfig[currentBet.dogId].name} quedó en 4° lugar. Perdiste $${currentBet.amount.toFixed(2)}.`;
+                msg.style.color = "#ef4444";
+                updateHistory(`Perdiste $${currentBet.amount.toFixed(2)} con ${dogsConfig[currentBet.dogId].name} (4° lugar)`);
+            }
+
+            if (balance <= 0) {
+                setTimeout(() => {
+                    alert("Te quedaste sin saldo. ¡Te recargamos $500 para seguir jugando!");
+                    balance = 500;
+                    document.getElementById('balance').innerText = balance.toFixed(2);
+                }, 900);
+            }
+        }
+
+        createSpectators();
+        initDogs();
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
